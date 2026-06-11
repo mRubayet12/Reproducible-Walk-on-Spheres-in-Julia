@@ -5,8 +5,10 @@ function dot(u, v)
     return Float32(real(conj(u)*v))
 end
 
-function length(u)
-    return Float32(abs(u))
+function length(u::ComplexF32)
+    re = real(u)
+    im = imag(u)
+    return Float32(sqrt(muladd(re, re, im * im)))
 end
 
 # returns the point on segment s closest to x
@@ -38,8 +40,7 @@ function solve(x0, segments, g)
             R::Float32 = typemax(Float32)
             for s in segments
                 p::ComplexF32 = closestPoint(x, s)
-                #R = Float32(min(R, length((x - p))))
-                R = Float32(min(R, ccall((:length, librand), Cfloat, (Cfloat, Cfloat), real(x-p), imag(x-p))))
+                R = Float32(min(R, length((x - p))))
             end
 
             theta::Float32 = Float32(random(Float32(0.0), Float32(2.0 * pi)))

@@ -85,8 +85,8 @@ vector<Segment> scene = {{{Vec2D(0.5, 0.1), Vec2D(0.9, 0.5)}},
                          {{Vec2D(0.33333333, 0.5), Vec2D(0.6666666, 0.5)}}};
 
 int main(int argc, char **argv) {
-  srand(time(NULL));
-  //srand(123);
+  //srand(time(NULL));
+  srand(123);
   string hex;
   ofstream out("cppOut.csv");
 

@@ -14,8 +14,4 @@ extern "C" {
         float u = rRandMax * (float)rand();
         return u;
     }
-
-    float length(float re, float im) {
-        return sqrt(re*re + im*im);
-    }
 }
