@@ -20,7 +20,6 @@ Specifically, the provided C++ code is a quick and dirty implementation of the n
 - `randnum.cpp`  
   C++ helper file used by Julia to reproduce:
   - the exact random number generator behavior
-  - the exact `length()` computation behavior from C++
 
 ---
 
@@ -56,29 +55,43 @@ These tiny numerical differences accumulate over Monte Carlo iterations and even
 
 ---
 
-## Using the C++ `length()` Function in Julia
+## Reproducing `length()` in Pure Julia
 
-When Julia calls the C++ `length()` function through `randnum.cpp`, the outputs become reproducible and match the original C++ implementation.
+All attempted Julia implementations of the `length()` function fail to produce bit-identical results with the C++ original, **except** for the following expression:
+
+```julia
+sqrt(muladd(re, re, im * im))
+```
+
+This formulation matches the floating-point behavior of C++'s `length()` exactly, making it the only known pure-Julia approach that achieves full reproducibility without calling into C++.
+
+All other alternatives — including `sqrt(re^2 + im^2)`, `hypot(re, im)`, `sqrt(re*re + im*im)`, and `norm([re, im])` — produce values that diverge from the C++ output due to differences in floating-point evaluation order, intermediate rounding, or the use of `hypot`-style range reduction.
 
 This suggests that:
 
-- floating point implementation details matter significantly
-- mathematically equivalent computations may not be bitwise identical across languages
-- reproducibility in Monte Carlo methods depends on more than RNG synchronization
+- the specific sequence of floating-point operations, not just the mathematical formula, determines reproducibility
+- `muladd` is critical here because it maps to a fused multiply-add (FMA) instruction that matches the rounding behavior of the C++ compiler's codegen for this expression
+- reproducing C++ floating-point arithmetic in Julia requires careful attention to how each operation is lowered to hardware instructions
 
 ---
 
 # Important Notes
 
-This project is not entirely reproducible using pure Julia alone.
+This project achieves full reproducibility in pure Julia using:
+
+```julia
+sqrt(muladd(re, re, im * im))
+```
+
+as the `length()` implementation. All other pure-Julia alternatives fail to produce bit-identical results with the C++ original.
 
 To obtain matching outputs with the original C++ implementation:
 
 1. The same RNG implementation must be used
 2. The same seed must be used
-3. The C++ `length()` function must be used inside Julia
+3. The `length()` function must be implemented as `sqrt(muladd(re, re, im * im))` in Julia,  
 
-Without matching the floating point behavior of `length()`, some output values diverge.
+Without this approach, some output values will diverge.
 
 ---
 
